@@ -134,3 +134,40 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Hands Claude what the merge job leaves open: the needs-claude label starts Claude's Dependabot
+  # task (a claude.ai cloud task with a GitHub trigger on that label). It fixes failures, and
+  # reviews majors and wllama updates, merging those it finds safe. Claude removes the label
+  # when it's done.
+  flag-for-claude:
+    name: Flag Dependabot PR for Claude
+    needs: checks
+    # Runs when the checks fail too, but not when a newer push cancelled them. Same Dependabot-only
+    # rule as the merge job, so a push by Claude to the branch never labels it again.
+    if: >-
+      always() && needs.checks.result != 'cancelled' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Read the update
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add the needs-claude label
+        if: >-
+          needs.checks.result == 'failure' ||
+          steps.meta.outputs.update-type == 'version-update:semver-major' ||
+          contains(steps.meta.outputs.dependency-names, '@wllama/')
+        run: gh pr edit "$PR_URL" --add-label needs-claude
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
