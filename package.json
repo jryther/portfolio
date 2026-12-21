@@ -24,8 +24,8 @@
   "dependencies": {
     "@wllama/wllama": "3.13.0",
     "aos": "2.3.4",
-    "vue": "3.5.47",
-    "vue-i18n": "11.4.29"
+    "vue": "3.5.48",
+    "vue-i18n": "11.5.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
