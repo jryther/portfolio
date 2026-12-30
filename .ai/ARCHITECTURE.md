@@ -151,7 +151,7 @@ define: { __VUE_I18N_*__ }      // vue-i18n: Composition API only, no legacy API
 server.host: 'localhost'        // true in 'lan' mode (npm run dev:lan, HTTPS)
 server.headers / preview.headers: siteHeaders()   // the /* block of public/_headers (minus HSTS)
 worker.format: 'es'             // ESM workers
-build.chunkSizeWarningLimit: 1000  // The lazy wllama chunk is ~920 kB
+build.chunkSizeWarningLimit: 1000  // The lazy wllama chunk is ~700 kB
 test: { environment: 'jsdom', globals: true, coverage.thresholds, ... }  // Vitest config lives here too
 ```
 
