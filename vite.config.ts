@@ -61,7 +61,7 @@ export default defineConfig(({ mode }) => ({
     format: 'es',
   },
   build: {
-    // wllama's chunk is ~920 kB and only loads when a visitor asks for the AI
+    // wllama's chunk is ~700 kB and only loads when a visitor asks for the AI
     chunkSizeWarningLimit: 1000,
   },
   test: {
